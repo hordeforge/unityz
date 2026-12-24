@@ -48,8 +48,9 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("structsdump_to_trees", HERE / "structsdump-to-trees.py")
-_mod = importlib.util.module_from_spec(_spec)
+assert _spec is not None
 assert _spec.loader is not None
+_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
 convert = _mod.convert
 

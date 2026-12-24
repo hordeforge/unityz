@@ -38,12 +38,20 @@ jobs:
       # reporting a vacuous pass.
       - name: Lint shell scripts
         run: git ls-files -z '*.sh' | xargs -0 shellcheck
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # The generator scripts build data that ships inside the binary, so they
       # are linted like the Zig and the shell is. The version is pinned so a
       # new ruff release adding rules cannot turn a green tree red on an
       # unrelated PR, and so a local run matches what CI enforces.
       - name: Lint Python scripts
-        run: pipx run ruff==0.16.8 check scripts
+        run: uvx ruff@0.17.8 check scripts
+      # The scripts carry inline metadata, which `uv check` reads one file at a
+      # time; without --script it skips them and still passes.
+      - name: Type check Python scripts
+        run: |
+          for script in scripts/*.py; do
+            uv check --script "$script" --ty-version 1.5.0 --preview-features check-command
+          done
 
   # The README names four targets beyond the two runners below as "known to
   # build". A platform that is only asserted is not supported: compile each of
