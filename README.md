@@ -56,13 +56,16 @@ wrong output:
   non-MSVC target, so type 4 blocks would decode wrong there - a build
   that succeeds and silently produces wrong bytes.
 
-CI also blocks on formatting, shell lint, and Python lint for the
-generator scripts:
+CI also blocks on formatting, shell lint, and Python lint and type
+checks for the generator scripts:
 
 ```bash
 zig fmt --check build.zig build.zig.zon src
 shellcheck scripts/*.sh
-pipx run ruff==0.16.8 check scripts
+uvx ruff@0.17.8 check scripts
+for script in scripts/*.py; do
+  uv check --script "$script" --ty-version 1.5.0 --preview-features check-command
+done
 ```
 
 ## What you can do
